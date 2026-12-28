@@ -102,7 +102,8 @@ function makeSystem() {
   let list = [];
   let stations = [];
   let phase = 'street';
-  let a = false;
+  let choosingStart = false;
+  let openingFlight = false;
   let o = false;
   let stage = 0;
   let pressed = true;
@@ -210,7 +211,7 @@ function makeSystem() {
       if (phase2 === 'street') {
         ctx.eye = null;
         span.gather = 0.7;
-        a &&= false;
+        openingFlight = false;
         fn9();
       } else {
         ctx.eye = eye;
@@ -250,7 +251,7 @@ function makeSystem() {
     const over = view === 'bars' && (state === 'riding' || riderPose.waits) ? systemNumber11 : 0;
     _.view(fn3(), b);
     entry =
-      (a && axis ? flightMathsOf8(y, b, axis, y.yaw + Math.PI, out.at, over) : null) ??
+      (openingFlight && axis ? flightMathsOf8(y, b, axis, y.yaw + Math.PI, out.at, over) : null) ??
       flightMathsOf9(y, b, axis, out.at, over);
     square.plan(y, b, entry);
   }
@@ -261,7 +262,7 @@ function makeSystem() {
   let yaw = NaN;
   let now = 0;
   let fe = false;
-  let seen = null;
+  let openingStation = null;
   let R = false;
   async function fn9() {
     if (!R) {
@@ -288,6 +289,8 @@ function makeSystem() {
   }
   let ve = false;
   function fn12() {
+    // There is no previous ride to return to until the first landing.
+    if (choosingStart) return;
     if (phase === 'street') {
       fn10();
     } else if (phase === 'down') {
@@ -302,10 +305,16 @@ function makeSystem() {
       fn6('down');
     }
   }
-  function fn13(t) {
+  function landAt(t) {
     if (phase === 'above') {
+      if (choosingStart) {
+        if (!shown) return;
+        // The opening flight may need to re-issue the pick after warm-up.
+        openingStation = t;
+        choosingStart = false;
+      }
       eye.set(t.x, t.y, t.z);
-      if (a) {
+      if (openingFlight) {
         _.upright = fn3() < 1;
       }
       be = true;
@@ -363,14 +372,14 @@ function makeSystem() {
     pick(clientX, clientY) {
       point(clientX, clientY);
       if (D) {
-        fn13(D);
+        landAt(D);
       }
     },
     start(seen) {
-      fn13(seen.station);
+      landAt(seen.station);
     },
     back() {
-      if (phase === 'above' && !a) {
+      if (phase === 'above' && !openingFlight) {
         fn12();
       }
     },
@@ -393,13 +402,13 @@ function makeSystem() {
     },
   };
   const fn15 = () => {
-    if (a && Ee) {
+    if (openingFlight && shown && phase === 'down') {
       o = true;
     }
   };
-  let Ee = false;
+  let shown = false;
   function De(event) {
-    if (a && !ne) {
+    if (openingFlight && !ne && !choosingStart) {
       fn15();
     } else if (!(
       shaders.busy ||
@@ -412,14 +421,21 @@ function makeSystem() {
       event.target?.tagName === 'INPUT'
     )) {
       if (event.code === 'KeyM') {
-        if (phase === 'street' ? ctx.rider.state === 'riding' : !a || ne) {
+        if (phase === 'street' ? ctx.rider.state === 'riding' : !openingFlight || ne) {
           fn12();
         }
       } else if (event.code === 'Escape') {
-        if (phase !== 'street' && !a) {
+        if (phase !== 'street' && !openingFlight) {
           fn12();
         }
       } else if (event.code === 'Enter' || event.code === 'Space') {
+        if (choosingStart) {
+          if (shown && event.target?.tagName !== 'BUTTON') {
+            t.land();
+            event.preventDefault();
+          }
+          return;
+        }
         if (phase === 'above' && event.target?.tagName !== 'BUTTON') {
           fn12();
         }
@@ -475,7 +491,7 @@ function makeSystem() {
     const pressed4 = pressed2 || pressed3;
     if (pressed4 && !pressed) {
       if (pressed2 && D) {
-        fn13(D);
+        landAt(D);
       } else {
         fn12();
       }
@@ -531,6 +547,7 @@ function makeSystem() {
       );
       list = startPlaces(data, stations, ctx2.world);
       const point = ctx2.options.get('fly')?.split(',');
+      choosingStart = option !== 'back' && !point && !fe && ctx2.options.hud && list.length > 0;
       if (point) {
         clip2 = {
           place: point[0],
@@ -539,7 +556,8 @@ function makeSystem() {
         };
         await fn9();
       }
-      seen = list.find((faces) => faces.place === (clip2?.place ?? clip.place)) ?? list[0] ?? null;
+      const initial = list.find(start => start.place === (clip2?.place ?? clip.place)) ?? list[0];
+      openingStation = initial?.station;
       t = new CityMap(ctx2.ui, list, hands, '© OpenStreetMap contributors');
       ctx2.bus.on('map.open', () => {
         if (phase === 'street') {
@@ -552,7 +570,12 @@ function makeSystem() {
         stage2 = systemNumber6;
       });
       ctx2.bus.on('shown', () => {
-        Ee = true;
+        shown = true;
+        if (choosingStart) {
+          t.offerStart(initial);
+          t.show(true, true);
+          fn9();
+        }
         if (option !== 'back') {
           ctx2.bus.send('map.fly', {
             phase: 'above',
@@ -564,10 +587,10 @@ function makeSystem() {
       if (option === 'back') {
         fn9();
       } else {
-        a = true;
+        openingFlight = true;
         span.at = 1;
-        if (seen) {
-          eye.set(seen.station.x, seen.station.y, seen.station.z);
+        if (openingStation) {
+          eye.set(openingStation.x, openingStation.y, openingStation.z);
         }
         fn6('above');
         t.show(true, false);
@@ -588,18 +611,18 @@ function makeSystem() {
             fn17(0);
           }
         } else {
-          if (a && !Ee) {
+          if (openingFlight && !shown) {
             _.lens = 1;
           }
           fn4();
           fn5(o);
           be &&= (fn8(), false);
-          if (phase === 'above' && a) {
-            if (seen && Ee) {
-              fn13(seen.station);
+          if (phase === 'above' && shown) {
+            if (openingFlight && !choosingStart) {
+              if (openingStation) landAt(openingStation);
+            } else {
+              fn16(o);
             }
-          } else if (phase === 'above') {
-            fn16(o);
           }
           _.move(phase === 'above' ? o : 0);
           _.view(fn3(), b);
@@ -607,7 +630,7 @@ function makeSystem() {
             if (span.move(1, fn(systemTable2), o * fn11(o))) {
               fn6('above');
             }
-          } else if (phase === 'down' && (a ? fn21(o) : fn20(o))) {
+          } else if (phase === 'down' && (openingFlight ? fn21(o) : fn20(o))) {
             fn18(y);
             fn17(0);
             fn6('street');
@@ -623,7 +646,7 @@ function makeSystem() {
           if (
             phase === 'down' &&
             !ne &&
-            (!a || se) &&
+            (!openingFlight || se) &&
             span.at < 0.2 &&
             x.y - y.y < systemNumber10 &&
             Math.hypot(x.x - y.x, x.z - y.z) < 1.2
@@ -633,7 +656,7 @@ function makeSystem() {
               phase: 'street',
             });
           }
-          if (!(phase !== 'above' || a)) {
+          if (phase === 'above' && shown && (!openingFlight || choosingStart)) {
             t.flagsOver(ctx.camera, o, _.close);
             t.docksRound(E.x, E.y, ctx.camera, stations);
             if (D) {
@@ -687,11 +710,11 @@ function makeSystem() {
       return false;
     }
     const n = fn2();
-    if (n && !riderPose.waits && !ne && !oe && seen) {
+    if (n && !riderPose.waits && !ne && !oe && openingStation) {
       oe = true;
       ctx.bus.send('map.pick', {
-        station: seen.station.index,
-        spot: seen.station,
+        station: openingStation.index,
+        spot: openingStation,
       });
     }
     const r = (se = n);

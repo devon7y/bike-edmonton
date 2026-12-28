@@ -26,13 +26,27 @@ const textContent = `
 .map-head{position:absolute;left:clamp(20px,6vw,72px);bottom:clamp(28px,8vh,80px);max-width:min(78vw,460px);pointer-events:none;color:#f6f3ec;text-shadow:0 1px 18px #0008,0 0 2px #0006;font:500 15px/1.45 Figtree,system-ui,sans-serif}
 .map::before{content:'';position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(transparent,#0a0d1259);pointer-events:none}
 .map-head p{margin:0}
-.map-note{position:absolute;right:10px;bottom:6px;padding:4px;border:0;background:none;color:inherit;font:500 11px/1.3 Figtree,system-ui,sans-serif;opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s;text-shadow:0 0 3px #000a;pointer-events:auto;cursor:pointer}
+.map-note{color:#fff;position:absolute;right:10px;bottom:6px;padding:4px;border:0;background:none;font:500 11px/1.3 Figtree,system-ui,sans-serif;opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s;text-shadow:0 0 3px #000a;pointer-events:auto;cursor:pointer}
 .map-note.on{opacity:.8;visibility:visible;transition:opacity .5s}
 .map-note.on:hover,.map-note.on:focus-visible{opacity:1;text-decoration:underline;outline:0}
 .map-back{position:absolute;display:none;left:calc(14px + env(safe-area-inset-left));top:calc(12px + env(safe-area-inset-top));padding:11px 18px;border:0;border-radius:24px;background:#0f1318c4;color:inherit;font:500 15px/1.3 Figtree,system-ui,sans-serif;pointer-events:auto}
 @media (pointer:coarse){.map-back{display:block}.map-start button::before{content:'';position:absolute;inset:-9px -5px}.map-head{left:calc(20px + env(safe-area-inset-left));bottom:calc(44px + env(safe-area-inset-bottom))}.map-note{padding:10px;bottom:env(safe-area-inset-bottom)}}
 @media (max-width:640px){.map{font-size:13px}.map-start button{padding:3px 7px 4px}.map-note{right:auto;left:20px;bottom:12px}}
 @media (max-width:640px) and (pointer:coarse){.map-note{left:calc(10px + env(safe-area-inset-left));bottom:calc(6px + env(safe-area-inset-bottom))}}
+.map.choosing .map-back,.map.choosing .map-head{display:none}
+.map.choosing::before{height:48%;background:linear-gradient(transparent,#0a192ab8)}
+.map.choosing .map-start button{padding:5px 10px;border-radius:20px;background:#142e39e8;box-shadow:0 1px 5px #0003}
+.map.choosing .map-start button:is(:hover,:focus-visible){background:#ffdc86;color:#142e39}
+.map-landing{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(38px + env(safe-area-inset-bottom));width:min(424px,92vw);text-align:center;pointer-events:auto}
+.map-landing h2{font:700 clamp(22px,4.4vmin,32px)/1.15 Figtree,system-ui,sans-serif;letter-spacing:-.035em;margin:0;text-shadow:0 2px 10px #102229ac}
+.map-landing p{margin:5px 0 14px;text-shadow:0 1px 4px #000;font-size:14px}
+.map-landing form{display:flex;align-items:stretch;gap:6px;padding:6px;background:#102632f5;border-radius:30px;box-shadow:0 5px 24px #081e3040}
+.map-landing select,.map-landing button{font:600 16px/1.2 Figtree,system-ui,sans-serif;border:none;color:inherit;cursor:pointer;border-radius:30px}
+.map-landing select{min-width:0;flex:1;background:#122936;padding:0 10px;color-scheme:dark}
+.map-landing button{padding:0 19px;height:44px;color:#142c34;background:#ffda80}
+.map-landing button:hover{background:#ffe9ad}
+.map-landing :focus-visible{outline:2px solid white;outline-offset:1px}
+@media(max-height:480px){.map-landing{bottom:calc(10px + env(safe-area-inset-bottom));width:min(390px,76vw)}.map-landing p{display:none}.map-landing h2{font-size:18px;margin-bottom:6px}.map.choosing~.map-note{bottom:auto;top:6px;left:10px;right:auto}}
 `;
 const cityMapNumber = 7;
 const cityMapNumber2 = 27;
@@ -121,6 +135,31 @@ export class CityMap {
       openCredits(ui, () => {});
     };
     this.listen();
+  }
+  offerStart(start) {
+    this.root.classList.add('choosing');
+    this.chooser = rootOf('div', 'map-landing', this.root);
+    rootOf('h2', '', this.chooser, 'Where will you start?');
+    rootOf('p', '', this.chooser, this.fingered ? 'Choose a place or tap a street on the map.' : 'Choose a place or click a street on the map.');
+    const form = rootOf('form', '', this.chooser);
+    const select = rootOf('select', '', form);
+    select.setAttribute('aria-label', 'Starting place');
+    for (const { start } of this.flags) {
+      select.add(new Option(start.label, start.place));
+    }
+    select.value = start.place;
+    rootOf('button', '', form, 'Land here').type = 'submit';
+    // Let native keyboard and touch controls work without steering the bike.
+    form.addEventListener('keydown', event => event.stopPropagation());
+    this.startSelect = select;
+    form.onsubmit = event => {
+      event.preventDefault();
+      this.land();
+    };
+  }
+  land() {
+    const flag = this.flags[this.startSelect?.selectedIndex];
+    if (flag) this.hands.start(flag.start);
   }
   listen() {
     const city = this.city;
@@ -211,6 +250,11 @@ export class CityMap {
     this.fingers.clear();
     this.from = null;
     if (!t) {
+      if (this.chooser) {
+        this.chooser.remove();
+        this.root.classList.remove('choosing');
+        this.chooser = this.startSelect = null;
+      }
       this.pin(null, '', 0, 0);
     }
   }
@@ -228,6 +272,7 @@ export class CityMap {
   flagsOver(e, t, n) {
     const r = Math.round((innerWidth < 640 ? 8 : 13) * (1 + 3 * n));
     const i = t > 0 ? 1 - Math.exp(-t * 6) : 1;
+    const bottom = this.chooser ? this.chooser.offsetTop - 8 : innerHeight - (this.fingered ? 116 : 30);
     this.flags.forEach((flag, index) => {
       this.at.set(flag.start.station.x, flag.start.station.y, flag.start.station.z).project(e);
       flag.x = ((this.at.x + 1) / 2) * innerWidth;
@@ -239,7 +284,7 @@ export class CityMap {
         flag.x > 24 &&
         flag.x < innerWidth - 24 &&
         flag.y > this.top + 32 &&
-        flag.y < innerHeight - (this.fingered ? 116 : 30);
+        flag.y < bottom;
       if (clear !== flag.seen) {
         flag.seen = flag.clear = clear;
         flag.box.hidden = !clear;

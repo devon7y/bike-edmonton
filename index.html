@@ -21,26 +21,47 @@ body { user-select: none; -webkit-user-select: none; }
 #ui { position: fixed; inset: 0; pointer-events: none; }
 #ui.bare { visibility: hidden; }
 #ui.under { content-visibility: hidden; visibility: hidden; }
-#cover { position: fixed; inset: 0; z-index: 10; container-type: size; overflow: hidden; color: #f2efe8; background: #9aa5af; font: 500 15px/1.45 Figtree, system-ui, sans-serif; text-align: center; transition: opacity .35s linear; }
-#cover span, #cover p { position: absolute; left: 50%; bottom: 9vh; transform: translateX(-50%); box-sizing: border-box; width: max-content; max-width: min(26em, 88vw); margin: 0; padding: 10px 20px; border-radius: 14px; background: #0d0f12b8; }
-#cover span:empty { display: none; }
-#cover span + button { position: absolute; left: 50%; bottom: calc(9vh - 60px); transform: translateX(-50%); }
+#cover { position: fixed; inset: 0; z-index: 10; overflow: hidden; background: linear-gradient(#87bfc9,#ffe3b6 55%,#142f39 80%); color: #fff6de; text-align: center; font: 500 15px/1.45 Figtree, system-ui, sans-serif; transition: opacity .4s ease-in; }
+#cover.gone { opacity: 0; pointer-events: none; }
+#cover-art { position: absolute; top: 0; left: 50%; width: max(100%,200dvh); height: 100%; translate: -50% 0; animation: approach 24s ease-in-out infinite alternate; }
+@keyframes approach { to { transform: scale(1.075) translateY(-1%); } }
+#cover-title { position: absolute; top: max(env(safe-area-inset-top), 10%); left: 0; right: 0; color: #113845; font-size: clamp(10px, 1.9vmin, 21px); line-height: 1.2; font-weight: 750; letter-spacing: .33em; text-transform: uppercase; }
+#cover-title strong { display: block; font: italic 700 min(16vw,13vh)/1.08 Georgia, serif; text-transform: none; letter-spacing: -.06em; padding-right: .04em; }
+#cover-status { position: absolute; bottom: max(7%,env(safe-area-inset-bottom)); left: 50%; width: min(64%, 420px); transform: translateX(-50%); }
+#cover-stage { margin-top: 12px; font-size: clamp(13px,1.8vmin,18px); letter-spacing: .03em; }
+#cover-track { background: #fff8dc45; height: 3px; border-radius: 4px; }
+#cover-track div { position: relative; width: var(--progress,0%); height: 100%; background: #ffd07c; border-radius: inherit; transition: width .5s ease; }
+#cover-track svg { position: absolute; right: 0; translate: 50% 0; bottom: 5px; width: clamp(32px,5vmin,50px); color: #ffe2a1; animation: pedal .8s ease-in-out infinite alternate; }
+@keyframes pedal { to { transform: translateY(-2px) rotate(-3deg); } }
+#cover span, #cover p { position: absolute; left: 50%; bottom: max(15%, 80px); transform: translateX(-50%); box-sizing: border-box; width: max-content; max-width: min(26em,88vw); margin: 0; padding: 10px 20px; border-radius: 14px; background: #102632e8; }
+#cover span:empty, #cover:has(> span:not(:empty)) #cover-status { display: none; }
+#cover span + button { position: absolute; left: 50%; bottom: calc(max(15%, 80px) - 60px); transform: translateX(-50%); }
 #cover p { visibility: hidden; animation: late 1s 45s forwards; }
 @keyframes late { to { visibility: visible; } }
-#loading { position: fixed; left: 50%; top: 50%; z-index: 11; transform: translate(-50%, -50%); padding: .55em 1.1em; border-radius: .7em; background: #0d0f12b8; color: #f2efe8; font: 500 clamp(26px, 5.2vmin, 48px)/1.2 Figtree, system-ui, sans-serif; white-space: nowrap; pointer-events: none; transition: opacity .3s linear; }
-#loading::after { content: "loading..."; }
-#loading.gone, #cover:has(> span:not(:empty)) ~ #loading, #cover:has(> button) ~ #loading { opacity: 0; }
-#cover.gone { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  #cover-art, #cover-track svg { animation: none; }
+  #cover, #cover-track div { transition: none; }
+}
 </style>
 </head>
 <body>
 <canvas id="view" tabindex="0"></canvas>
 <div id="ui" class="under"></div>
 <div id="cover" role="status">
+<img id="cover-art" src="./src/ui/river-valley.svg" alt="" fetchpriority="high">
+<div id="cover-title">Ride a bike through<strong>Edmonton</strong></div>
+<div id="cover-status">
+  <div id="cover-track" aria-hidden="true"><div>
+    <svg viewBox="0 0 48 30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="10" cy="20" r="8"/><circle cx="38" cy="20" r="8"/>
+      <path d="M10 20L18 8L24 20ZM18 8H32L24 20M38 20L30 2H36M18 8L16 4M13 4H20"/>
+    </svg>
+  </div></div>
+  <div id="cover-stage">Opening the map</div>
+</div>
 <span></span>
 <p>Nothing moving? The city needs a browser from the last two or three years.</p>
 </div>
-<div id="loading" aria-hidden="true"></div>
 <script>
 // Shown when the game's own script does not arrive.
 addEventListener('error', function (e) {

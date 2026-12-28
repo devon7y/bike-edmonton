@@ -7,7 +7,7 @@ import '../places/lookup.ts';
 import { laneGraphOf } from '../ride/lane-graph.ts';
 import { cityOf2 } from './city.ts';
 import { compiled, makeShaders } from './compile.ts';
-import { liftLoadingWhen, makeCoverScreen } from '../ui/cover-screen.ts';
+import { makeCoverScreen } from '../ui/cover-screen.ts';
 import { makeFiles } from './files.ts';
 import { letHeldBackGo } from './phone.ts';
 import { isPhone } from './quality.ts';
@@ -534,7 +534,6 @@ export async function start(search) {
     }
   }
   cover.show('Setting up', 0.06);
-  liftLoadingWhen(() => cover.lifted && ctx.rider.state !== 'above');
   await fn6(parts.filter((part) => part.opening).map((part) => part.system));
   files.openingAsked();
   if (!awning.live.some((e) => e.name === 'light')) {

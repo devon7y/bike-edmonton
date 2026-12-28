@@ -92,8 +92,12 @@ export class FlightLens {
   view(e, t) {
     if (this.first) {
       Object.assign(t, makeFlightView(e, this.upright));
-      if (this.lens !== 1) {
-        t.fov = (2 * Math.atan(Math.tan((t.fov * flightLensNumber) / 2) / this.lens)) / flightLensNumber;
+      // Keep the high opening view while allowing the same pan and zoom as the ride map.
+      t.x += this.x - flightLensTable.x;
+      t.z += this.z - flightLensTable.z;
+      const zoom = this.lens * flightLensTable.far / this.far;
+      if (zoom !== 1) {
+        t.fov = (2 * Math.atan(Math.tan((t.fov * flightLensNumber) / 2) / zoom)) / flightLensNumber;
       }
       return t;
     }
