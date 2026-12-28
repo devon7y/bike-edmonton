@@ -67,3 +67,23 @@ It is plain TypeScript with [three.js](https://threejs.org), built with [Vite](h
 The engine, bike, people, cars, sounds and most textures come from [Ride a bike through New York](https://bikenyc.netlify.app/) by Anmol Tukrel. The city was replaced with Edmonton: map, landmarks, bridges, LRT, buses and trees.
 
 Map data: © OpenStreetMap contributors (ODbL), Overture Maps Foundation, City of Edmonton Open Data, Natural Resources Canada (HRDEM) and Copernicus Sentinel-2. Landmarks were modelled after photographs on Mapillary, KartaView and Wikimedia Commons (mostly CC BY-SA); none of the photographs is included. The full list is in the game under Menu → Credits.
+
+## Cloudflare Pages
+
+The production site is [bike-edmonton.pages.dev](https://bike-edmonton.pages.dev/). This project uses Direct Upload. Git pushes do not publish a release.
+
+Use Node.js 24 for the release checks. After installing dependencies with `npm ci`, run the following commands from the repository root.
+
+```sh
+node --test tools/test-retry.mjs
+npm run build:pages
+npx wrangler@4 pages dev dist
+```
+
+Check the Edmonton map and the credits, then stop the local server. Sign in to the Cloudflare account that owns the project and upload the checked build.
+
+```sh
+npx wrangler@4 pages deploy dist --project-name bike-edmonton --branch main
+```
+
+When changing game assets, update the hashed file names under `public/files` and the entries in `src/core/file-manifest.js` together. The build checks the sizes and hashes of the packaged assets. Browsers can cache paths under `/code/` and `/files/` for one year.

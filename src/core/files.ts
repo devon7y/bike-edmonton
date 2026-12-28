@@ -1,4 +1,5 @@
 // @ts-nocheck
+import fileManifest from './file-manifest.js';
 import {
   ClampToEdgeWrapping,
   LinearFilter,
@@ -22,7 +23,7 @@ const pattern = /^(world\/(p|walk)|(tex|people|cars|rider|bike|green|rooms|signs
 const filesNumber = 400000;
 export function makeFiles(e = false) {
   const byKey = new Map();
-  const n = globalThis.__fwFiles;
+  const n = fileManifest;
   const list = n && phoneFiles(n, e);
   const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   const room = list && !local ? makeFileCache2() : null;

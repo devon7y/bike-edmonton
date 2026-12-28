@@ -1,4 +1,4 @@
-globalThis.__fwFiles = {
+export default {
 "audio/airbrake.mp3":["./files/audio-2-3dcee916b2.crate","3dcee916b2b5da56",15220,0,921440],
 "audio/alarm.mp3":["./files/audio-2-3dcee916b2.crate","3dcee916b2b5da56",36548,15232,921440],
 "audio/applause.mp3":["./files/audio-2-3dcee916b2.crate","3dcee916b2b5da56",48134,51792,921440],

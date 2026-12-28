@@ -54,11 +54,17 @@ export function makePatience(e) {
     }
   });
 }
-async function makePatience2(e, t, fn, abortController) {
+async function makePatience2(e, t, fn, abortController, attempt) {
   const all = await fetch(e, {
     ...t,
     signal: abortController.signal,
   });
+  // A temporary CDN error can return an HTML page instead of a map tile.
+  // Reuse the network backoff for two retries, then report the HTTP failure.
+  if (attempt < 2 && (all.status === 408 || all.status >= 500)) {
+    await all.body?.cancel();
+    throw new Error('Temporary asset error ' + all.status);
+  }
   const header = all.headers.get('content-type') ?? '';
   const { ok } = all;
   doPatience();
@@ -129,6 +135,7 @@ export async function patienceOf(e, priority, n, fn) {
             fn(e);
           }),
         abortController,
+        c,
       );
     } catch (error) {
       if (_) {

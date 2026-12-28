@@ -1,4 +1,5 @@
 // @ts-nocheck
+import fileManifest from '../core/file-manifest.js';
 import workerUrl from './places-worker.ts?worker&url';
 import workerUrl2 from './plain-worker.ts?worker&url';
 import {
@@ -70,7 +71,7 @@ const systemNumber7 = 300;
 const systemNumber8 = 20;
 const systemValue = (navigator.hardwareConcurrency || 4) > 5 ? 3 : 1;
 const systemText = 'far/landmarks.bin.gz';
-const systemNumber9 = systemText in (globalThis.__fwFiles ?? {});
+const systemNumber9 = systemText in fileManifest;
 const systemNumber10 = 3 + (systemNumber9 ? 1 : systemValue);
 const doSystem = (geometry, instanceCount) => {
   if (geometry instanceof InstancedBufferGeometry) {
