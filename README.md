@@ -4,7 +4,7 @@ Fly over Edmonton, land on a bike and ride anywhere in the city, right in the br
 
 | Whyte Avenue | University of Alberta |
 |---|---|
-| ![Riding along Whyte Avenue](media/ride-whyte.gif) | ![Riding past the Butterdome](media/ride-butterdome.gif) |
+| ![Riding along Whyte Avenue](media/ride-whyte.gif) | ![Riding up to the Butterdome](media/ride-butterdome.gif) |
 
 | | |
 |---|---|
