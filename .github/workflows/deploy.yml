@@ -1,0 +1,44 @@
+name: Deploy Edmonton to Cloudflare Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bike-edmonton-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.repository == 'hhe48203-ctrl/bike-edmonton'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: node --test tools/test-retry.mjs
+      - run: npm run build:pages
+      - name: Install Wrangler
+        run: npm install --prefix "$RUNNER_TEMP/pages-cli" --no-audit --no-fund wrangler@4.177.0
+      - name: Publish to bike-edmonton.pages.dev
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 6c711d0f8a281889f2a1b4ab7045731f
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::Add CLOUDFLARE_API_TOKEN to the repository's Actions secrets and rerun this job."
+            exit 1
+          fi
+          "$RUNNER_TEMP/pages-cli/node_modules/.bin/wrangler" pages deploy dist \
+            --project-name bike-edmonton --branch main --commit-hash "$GITHUB_SHA"

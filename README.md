@@ -70,7 +70,7 @@ Map data: © OpenStreetMap contributors (ODbL), Overture Maps Foundation, City o
 
 ## Cloudflare Pages
 
-The production site is [bike-edmonton.pages.dev](https://bike-edmonton.pages.dev/). This project uses Direct Upload. Git pushes do not publish a release.
+The production site is [bike-edmonton.pages.dev](https://bike-edmonton.pages.dev/). [GitHub Actions](https://github.com/hhe48203-ctrl/bike-edmonton/actions/workflows/deploy.yml) tests, builds and publishes pushes to `main` through Pages Direct Upload. You can also select **Run workflow** on `main` to redeploy. The workflow uses the repository secret `CLOUDFLARE_API_TOKEN`, scoped to Cloudflare Pages Edit on the project account. If the token expires, replace the secret and rerun the job.
 
 Use Node.js 24 for the release checks. After installing dependencies with `npm ci`, run the following commands from the repository root.
 
@@ -80,7 +80,7 @@ npm run build:pages
 npx wrangler@4 pages dev dist
 ```
 
-Check the Edmonton map and the credits, then stop the local server. Sign in to the Cloudflare account that owns the project and upload the checked build.
+Check the Edmonton map and the credits, then stop the local server. For a manual release, sign in to the Cloudflare account that owns the project and upload the checked build.
 
 ```sh
 npx wrangler@4 pages deploy dist --project-name bike-edmonton --branch main
