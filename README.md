@@ -1,5 +1,7 @@
 # Ride a bike through Edmonton
 
+**[Play in your browser](https://bike-edmonton.pages.dev/)**
+
 Fly over Edmonton, land on a bike and ride anywhere in the city, right in the browser. Streets, buildings, terrain, the river valley, trees and transit follow open survey data. Campus, downtown, Whyte Avenue, the Legislature and West Edmonton Mall are modelled by hand.
 
 | Whyte Avenue | University of Alberta |
