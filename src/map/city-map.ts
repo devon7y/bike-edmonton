@@ -1,0 +1,376 @@
+// @ts-nocheck
+import { Vector3 } from 'three/webgpu';
+import { openCredits } from '../ui/credits.ts';
+
+const textContent = `
+.map{position:absolute;inset:0;overflow:hidden;color:#f6f3ec;font:500 13px/1.3 Figtree,system-ui,sans-serif;user-select:none;-webkit-user-select:none;transition:opacity .45s ease-out}
+.map[data-up="0"]{opacity:0;visibility:hidden;transition:opacity .35s ease-out,visibility 0s .35s}
+.map[hidden]{display:none}
+.map *{box-sizing:border-box}
+.map-city{position:absolute;inset:0;cursor:pointer;pointer-events:auto;touch-action:none}
+.map-city.held{cursor:grabbing}
+.map[data-up="0"] .map-city,.map[data-up="0"] button{pointer-events:none}
+.map canvas{position:absolute;inset:0;width:100%;height:100%}
+.map-start{position:absolute;left:0;top:0;width:0;height:0}
+.map-start[hidden]{display:none}
+.map-start i{position:absolute;left:0;bottom:0;width:1px;background:linear-gradient(#fffc,#fff5);transform-origin:bottom}
+.map-start i::after{content:'';position:absolute;left:-2px;bottom:-2px;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #0005}
+.map-start button{position:absolute;left:0;top:0;padding:3px 8px 4px;border:0;border-radius:3px;background:#0f1318a8;color:inherit;font:inherit;letter-spacing:.01em;white-space:nowrap;cursor:pointer;pointer-events:auto;transition:background .18s,color .18s}
+.map-start button:hover,.map-start button:focus-visible,.map-start.near button{background:#f6f3ec;color:#12161c;outline:0}
+.map-dock{position:absolute;left:0;top:0;pointer-events:none;white-space:nowrap}
+.map-dock[hidden]{display:none}
+.map-dock u{position:absolute;left:-6px;top:-6px;width:12px;height:12px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 5px #0009}
+.map-dock span{position:absolute;left:13px;top:-15px;padding:4px 9px 5px;border-radius:3px;background:#f6f3ec;color:#12161c}
+.map-dock.left span{left:auto;right:13px}
+.map-dock small{display:block;font-size:11px;font-weight:400;opacity:.7}
+.map-head{position:absolute;left:clamp(20px,6vw,72px);bottom:clamp(28px,8vh,80px);max-width:min(78vw,460px);pointer-events:none;color:#f6f3ec;text-shadow:0 1px 18px #0008,0 0 2px #0006;font:500 15px/1.45 Figtree,system-ui,sans-serif}
+.map::before{content:'';position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(transparent,#0a0d1259);pointer-events:none}
+.map-head p{margin:0}
+.map-note{position:absolute;right:10px;bottom:6px;padding:4px;border:0;background:none;color:inherit;font:500 11px/1.3 Figtree,system-ui,sans-serif;opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s;text-shadow:0 0 3px #000a;pointer-events:auto;cursor:pointer}
+.map-note.on{opacity:.8;visibility:visible;transition:opacity .5s}
+.map-note.on:hover,.map-note.on:focus-visible{opacity:1;text-decoration:underline;outline:0}
+.map-back{position:absolute;display:none;left:calc(14px + env(safe-area-inset-left));top:calc(12px + env(safe-area-inset-top));padding:11px 18px;border:0;border-radius:24px;background:#0f1318c4;color:inherit;font:500 15px/1.3 Figtree,system-ui,sans-serif;pointer-events:auto}
+@media (pointer:coarse){.map-back{display:block}.map-start button::before{content:'';position:absolute;inset:-9px -5px}.map-head{left:calc(20px + env(safe-area-inset-left));bottom:calc(44px + env(safe-area-inset-bottom))}.map-note{padding:10px;bottom:env(safe-area-inset-bottom)}}
+@media (max-width:640px){.map{font-size:13px}.map-start button{padding:3px 7px 4px}.map-note{right:auto;left:20px;bottom:12px}}
+@media (max-width:640px) and (pointer:coarse){.map-note{left:calc(10px + env(safe-area-inset-left));bottom:calc(6px + env(safe-area-inset-bottom))}}
+`;
+const cityMapNumber = 7;
+const cityMapNumber2 = 27;
+const cityMapNumber3 = 8;
+const cityMapNumber4 = 16;
+const cityMapList = [0.5, 0, 1];
+const cityMapNumber5 = 12;
+export class CityMap {
+  ui;
+  hands;
+  root;
+  city;
+  dots;
+  dock;
+  dockName;
+  dockPlace;
+  words;
+  note;
+  back;
+  flags;
+  at = new Vector3();
+  fingers = new Map();
+  from = null;
+  dotted = false;
+  fingered = matchMedia('(pointer:coarse)').matches;
+  top = 8;
+  constructor(ui, list, hands, textContent2) {
+    this.ui = ui;
+    this.hands = hands;
+    rootOf('style', '', document.head, textContent);
+    this.root = rootOf('div', 'map', ui);
+    this.root.dataset.up = '0';
+    this.city = rootOf('div', 'map-city', this.root);
+    this.dots = rootOf('canvas', '', this.root);
+    this.dots.style.pointerEvents = 'none';
+    const root = rootOf('div', '', this.root);
+    root.setAttribute('role', 'group');
+    root.setAttribute('aria-label', 'Places to start from');
+    this.flags = list.map((start) => {
+      const box = Object.assign(rootOf('div', 'map-start', root), {
+        hidden: true,
+      });
+      const root2 = rootOf('i', '', box);
+      const button = rootOf('button', '', box, start.label);
+      button.type = 'button';
+      button.title = start.station.name;
+      button.onclick = () => {
+        button.blur();
+        hands.start(start);
+      };
+      return {
+        start,
+        box,
+        line: root2,
+        button,
+        wide: 0,
+        x: 0,
+        y: 0,
+        lift: 0,
+        shift: 0,
+        row: 0,
+        seat: 0,
+        seen: false,
+        clear: true,
+      };
+    });
+    this.dock = rootOf('div', 'map-dock', this.root);
+    this.dock.hidden = true;
+    rootOf('u', '', this.dock);
+    const root2 = rootOf('span', '', this.dock);
+    this.dockName = root2.appendChild(document.createTextNode(''));
+    this.dockPlace = rootOf('small', '', root2);
+    const back = (this.back = rootOf('button', 'map-back', this.root, 'Back to the bike'));
+    back.type = 'button';
+    back.onclick = () => {
+      back.blur();
+      hands.back();
+    };
+    const root3 = rootOf('div', 'map-head', this.root);
+    this.words = rootOf('p', '', root3);
+    const note = (this.note = rootOf('button', 'map-note', ui, textContent2));
+    note.type = 'button';
+    note.title = 'All credits';
+    note.onclick = () => {
+      note.blur();
+      openCredits(ui, () => {});
+    };
+    this.listen();
+  }
+  listen() {
+    const city = this.city;
+    const fingers = this.fingers;
+    city.addEventListener('pointerdown', (event) => {
+      if (!event.button) {
+        city.setPointerCapture(event.pointerId);
+        fingers.set(event.pointerId, {
+          x: event.clientX,
+          y: event.clientY,
+        });
+        this.from =
+          fingers.size === 1
+            ? {
+                x: event.clientX,
+                y: event.clientY,
+              }
+            : null;
+      }
+    });
+    city.addEventListener('pointermove', (event) => {
+      const finger = fingers.get(event.pointerId);
+      if (!finger) {
+        if (event.pointerType !== 'touch') {
+          this.hands.point(event.clientX, event.clientY);
+        }
+      } else {
+        if (fingers.size === 2) {
+          const e = [...fingers].find(([e]) => e !== event.pointerId)[1];
+          const distance = Math.hypot(finger.x - e.x, finger.y - e.y);
+          const distance2 = Math.hypot(event.clientX - e.x, event.clientY - e.y);
+          if (distance > 20 && distance2 > 20) {
+            this.hands.zoom(distance / distance2, (event.clientX + e.x) / 2, (event.clientY + e.y) / 2);
+          }
+          this.hands.drag(
+            finger.x,
+            finger.y,
+            finger.x + (event.clientX - finger.x) / 2,
+            finger.y + (event.clientY - finger.y) / 2,
+          );
+        } else {
+          if (this.from && Math.hypot(event.clientX - this.from.x, event.clientY - this.from.y) <= cityMapNumber) {
+            return;
+          }
+          this.from = null;
+          city.classList.add('held');
+          this.hands.drag(finger.x, finger.y, event.clientX, event.clientY);
+        }
+        finger.x = event.clientX;
+        finger.y = event.clientY;
+      }
+    });
+    const n = (event) => {
+      if (!fingers.delete(event.pointerId)) {
+        return;
+      }
+      const from = this.from;
+      this.from = null;
+      city.classList.remove('held');
+      if (from && event.type === 'pointerup') {
+        this.hands.pick(event.clientX, event.clientY);
+      }
+    };
+    city.addEventListener('pointerup', n);
+    city.addEventListener('pointercancel', n);
+    city.addEventListener(
+      'wheel',
+      (event) => {
+        event.preventDefault();
+        this.hands.zoom(
+          Math.exp(Math.max(-90, Math.min(90, event.deltaY * (event.deltaMode === 1 ? 30 : 1))) * 0.0022),
+          event.clientX,
+          event.clientY,
+        );
+      },
+      {
+        passive: false,
+      },
+    );
+  }
+  show(e, t) {
+    this.ui.classList.toggle('aloft', e);
+    this.root.dataset.up = t ? '1' : '0';
+    if (t && this.fingered) {
+      this.top = this.back.offsetTop + this.back.offsetHeight + 6;
+    }
+    this.credit();
+    this.fingers.clear();
+    this.from = null;
+    if (!t) {
+      this.pin(null, '', 0, 0);
+    }
+  }
+  credit() {
+    this.note.classList.toggle('on', this.root.dataset.up === '1');
+  }
+  hide(hidden) {
+    this.root.hidden = hidden;
+  }
+  say(textContent) {
+    if (this.words.textContent !== textContent) {
+      this.words.textContent = textContent;
+    }
+  }
+  flagsOver(e, t, n) {
+    const r = Math.round((innerWidth < 640 ? 8 : 13) * (1 + 3 * n));
+    const i = t > 0 ? 1 - Math.exp(-t * 6) : 1;
+    this.flags.forEach((flag, index) => {
+      this.at.set(flag.start.station.x, flag.start.station.y, flag.start.station.z).project(e);
+      flag.x = ((this.at.x + 1) / 2) * innerWidth;
+      flag.y = ((1 - this.at.y) / 2) * innerHeight;
+      const clear =
+        index < r &&
+        this.at.z > -1 &&
+        this.at.z < 1 &&
+        flag.x > 24 &&
+        flag.x < innerWidth - 24 &&
+        flag.y > this.top + 32 &&
+        flag.y < innerHeight - (this.fingered ? 116 : 30);
+      if (clear !== flag.seen) {
+        flag.seen = flag.clear = clear;
+        flag.box.hidden = !clear;
+        flag.lift = 0;
+      }
+      if (clear && !flag.wide) {
+        flag.wide = flag.button.offsetWidth;
+      }
+    });
+    for (let i2 = 0; i2 < this.flags.length; i2++) {
+      const flag = this.flags[i2];
+      if (!flag.seen) {
+        continue;
+      }
+      if (!flag.lift || !this.free(flag, i2, flag.row, flag.seat)) {
+        let clear = false;
+        for (let row = 0; row < cityMapNumber5 && !clear; row++) {
+          for (let seat = 0; seat < cityMapList.length && !clear; seat++) {
+            if (this.free(flag, i2, row, seat)) {
+              flag.row = row;
+              flag.seat = seat;
+              clear = true;
+            }
+          }
+        }
+        flag.clear = clear;
+      }
+      flag.box.hidden = !flag.clear;
+      if (!flag.clear) {
+        flag.lift = 0;
+        continue;
+      }
+      const n = cityMapNumber4 + flag.row * cityMapNumber2;
+      const r = -cityMapList[flag.seat] * flag.wide;
+      flag.lift = flag.lift ? flag.lift + (n - flag.lift) * i : n;
+      flag.shift = flag.shift ? flag.shift + (r - flag.shift) * i : r;
+      flag.box.style.transform = `translate(${flag.x.toFixed(1)}px,${flag.y.toFixed(1)}px)`;
+      flag.line.style.height = flag.lift.toFixed(1) + 'px';
+      flag.button.style.transform = `translate(${flag.shift.toFixed(1)}px,${(-flag.lift).toFixed(1)}px) translateY(-100%)`;
+    }
+  }
+  free(e, t, n, r) {
+    const i = e.x - cityMapList[r] * e.wide - cityMapNumber3 / 2;
+    const a = i + e.wide + cityMapNumber3;
+    const o = e.y - cityMapNumber4 - n * cityMapNumber2;
+    const s = o - cityMapNumber2 + 2;
+    if (i < 6 || a > innerWidth - 6 || s < this.top) {
+      return false;
+    }
+    for (let i2 = 0; i2 < this.flags.length; i2++) {
+      const flag = this.flags[i2];
+      if (!flag.seen || flag === e) {
+        continue;
+      }
+      if (flag.x > i && flag.x < a && flag.y > s - 3 && flag.y < o + 4) {
+        return false;
+      }
+      if (i2 >= t || !flag.clear) {
+        continue;
+      }
+      const x = flag.x - cityMapList[flag.seat] * flag.wide;
+      const x2 = x + flag.wide;
+      const u = flag.y - cityMapNumber4 - flag.row * cityMapNumber2;
+      const d = u - cityMapNumber2 + 2;
+      if (
+        (x < a && x2 > i && u > s && d < o) ||
+        (flag.x > i && flag.x < a && u > s && flag.y < s) ||
+        (flag.x > i && flag.x < a && d < o && flag.y > o) ||
+        (e.x > x && e.x < x2 && o < d && e.y > u)
+      ) {
+        return false;
+      }
+    }
+    return true;
+  }
+  pin(e, textContent, n, r) {
+    this.dock.hidden = !e;
+    if (e) {
+      if (this.dockName.data !== e.name) {
+        this.dockName.data = e.name;
+        this.dockPlace.textContent = textContent;
+      }
+      this.dock.classList.toggle('left', n > innerWidth - 240);
+      this.dock.style.transform = `translate(${n.toFixed(1)}px,${r.toFixed(1)}px)`;
+    }
+  }
+  docksRound(e, t, n, r) {
+    const dots = this.dots;
+    const a = Math.min(2, devicePixelRatio || 1);
+    const width = Math.round(innerWidth * a);
+    const height = Math.round(innerHeight * a);
+    if (dots.width !== width || dots.height !== height) {
+      dots.width = width;
+      dots.height = height;
+    }
+    const context = dots.getContext('2d');
+    if (this.dotted) {
+      context.clearRect(0, 0, width, height);
+    }
+    this.dotted = e >= 0;
+    if (this.dotted) {
+      context.fillStyle = '#fff';
+      context.strokeStyle = '#0f131899';
+      context.lineWidth = 1.5 * a;
+      for (const stations of r) {
+        if (!stations.docks) {
+          continue;
+        }
+        this.at.set(stations.x, stations.y, stations.z).project(n);
+        const r = ((this.at.x + 1) / 2) * innerWidth;
+        const o = ((1 - this.at.y) / 2) * innerHeight;
+        const distance = Math.hypot(r - e, o - t);
+        if (!(distance > 130 || this.at.z > 1 || this.at.z < -1)) {
+          context.globalAlpha = 1 - (distance / 130) ** 2;
+          context.beginPath();
+          context.arc(r * a, o * a, 2.4 * a, 0, 7);
+          context.fill();
+          context.stroke();
+        }
+      }
+    }
+  }
+}
+function rootOf(text, className, root, textContent = '') {
+  const element = document.createElement(text);
+  if (className) {
+    element.className = className;
+  }
+  if (textContent) {
+    element.textContent = textContent;
+  }
+  root.append(element);
+  return element;
+}

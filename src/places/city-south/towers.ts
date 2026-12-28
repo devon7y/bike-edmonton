@@ -1,0 +1,222 @@
+// @ts-nocheck
+import { beige, brick, brown, buff, cast, glasses, grey, hip, metal, red, slate, tiers, white } from './kit.ts';
+
+const cream = cast([216, 206, 184]);
+const maroon = metal([122, 44, 44]);
+const smoke = metal([84, 92, 98]);
+const flats = (id, wall, spec = {}) =>
+  tiers(id, {
+    kind: 'grid',
+    wall,
+    glass: glasses.home,
+    floor: 2.8,
+    bay: 3.6,
+    share: 0.52,
+    pier: 0.48,
+    balc: { every: 9, wide: 3.6, least: 12, ...spec.rail },
+    entry: { kind: 'porch', w: 6, h: 3.2, deep: 3 },
+    ...spec,
+  });
+const office = (id, wall, spec = {}) =>
+  tiers(id, { kind: 'bands', wall, floor: 3.8, share: 0.46, entry: { kind: 'box', w: 8, h: 4 }, ...spec });
+const rail = (c) => ({ rail: { c } });
+
+export const towers = [
+  flats(228112, cast([188, 186, 178]), { name: "Water's Edge", ...rail(slate) }),
+  flats(241976, cream, { name: 'Cranleigh Towers', bay: 5, ...rail(maroon) }),
+  flats(241944, cast([170, 154, 128]), {
+    name: 'Park Place Tower',
+    ...rail(slate),
+    stripe: [{ on: 'news', at: [0.5], wide: 1.6, c: brown }],
+  }),
+  tiers(241784, {
+    kind: 'bands',
+    wall: buff,
+    glass: glasses.bronze,
+    floor: 2.9,
+    share: 0.42,
+    balc: { every: 11, wide: 4, least: 14, c: buff },
+    entry: { kind: 'porch', w: 7, h: 3.4 },
+  }),
+  flats(227373, cast([196, 192, 182]), { name: 'Strathcona House', ...rail(cast([176, 172, 164])) }),
+  flats(227832, brown, { bay: 3 }),
+  flats(183537, brick([124, 80, 60]), rail(cream)),
+  flats(183502, brick([124, 80, 60]), rail(cream)),
+  flats(241945, white, { bay: 3.2, balc: null }),
+  flats(227854, brown),
+  flats(227881, buff),
+  flats(241975, cream, rail(slate)),
+  flats(228055, cream, rail(maroon)),
+  flats(227853, cast([198, 184, 160]), { ...rail(white), glass: glasses.sea }),
+  flats(227851, cast([198, 184, 160]), { ...rail(white), glass: glasses.sea }),
+  tiers(227371, {
+    kind: 'grid',
+    wall: cast([198, 172, 124]),
+    glass: glasses.sea,
+    floor: 2.9,
+    bay: 3.2,
+    share: 0.62,
+    stripe: [{ on: 'news', at: [0.25, 0.75], wide: 2.6, c: metal([110, 150, 144]) }],
+    entry: { kind: 'porch', w: 6, h: 3.2 },
+  }),
+  flats(241942, buff),
+  flats(86586, beige, rail(brown)),
+  flats(86593, cast([206, 188, 156]), { hipped: 1 }),
+  ...[208800, 210127, 210123].map((id) => flats(id, cream, rail(brown))),
+  ...[60599, 60580, 60608].map((id) => flats(id, cast([190, 176, 152]), rail(brown))),
+  ...[86564, 86542, 86582].map((id) => flats(id, brown, rail(cream))),
+  flats(209964, buff),
+  flats(209917, cast([186, 178, 160]), { name: 'Southgate Tower', ...rail(brown) }),
+  flats(179122, brick([140, 92, 68]), { name: 'Ermineskin Place', mansard: 1, ...rail(cream), build: slateTops }),
+  flats(178282, brick([140, 92, 68]), { ...rail(cream), build: slateTops }),
+  ...[176920, 176918, 176915, 176914].map((id) =>
+    flats(id, cast([150, 140, 122]), {
+      name: 'Century Park',
+      kind: 'grid',
+      share: 0.62,
+      glass: glasses.pale,
+      edge: white,
+      edgeHigh: 0.5,
+      ...rail(metal([150, 176, 188])),
+      stripe: [{ on: 'news', at: [0.12, 0.88], wide: 3, c: cast([176, 128, 72]) }],
+    }),
+  ),
+  flats(176921, cast([196, 192, 184]), {
+    name: 'Central Tower',
+    tops: { 0: 56 },
+    share: 0.62,
+    glass: glasses.blue,
+    ...rail(slate),
+  }),
+  ...[177298, 178354, 178351, 177303].map((id) =>
+    flats(id, cream, { ...rail(brown), stripe: [{ on: 'news', at: [0.5], wide: 1.8, c: brown }] }),
+  ),
+  flats(178356, buff),
+  tiers(208829, {
+    kind: 'bands',
+    wall: cream,
+    floor: 2.9,
+    share: 0.46,
+    glass: glasses.home,
+    balc: { every: 8, wide: 3.4, least: 14, c: brown },
+    pod: { kind: 'plain', wall: brown },
+    entry: { kind: 'box', w: 10, h: 4 },
+  }),
+  tiers(44712, {
+    kind: 'grid',
+    wall: cast([200, 186, 160]),
+    glass: glasses.home,
+    floor: 3,
+    bay: 3.4,
+    share: 0.55,
+    balc: { every: 9, wide: 3.4, c: slate },
+    cap: 0,
+    stripe: [{ on: 'news', at: [0.35, 0.65], wide: 3, c: metal([176, 34, 44]) }],
+    parts: { 5: { kind: 'curtain', glass: glasses.dark, wall: slate, stripe: null, balc: null } },
+    entry: { kind: 'box', w: 9, h: 4 },
+  }),
+  tiers(44986, {
+    kind: 'grid',
+    wall: cast([178, 176, 168]),
+    glass: glasses.home,
+    floor: 3,
+    bay: 3.4,
+    share: 0.6,
+    balc: { every: 9, wide: 3.4, c: slate },
+    edge: slate,
+    edgeHigh: 0.5,
+    entry: { kind: 'box', w: 9, h: 4 },
+  }),
+  flats(52936, cream, rail(brown)),
+  flats(52938, brown, rail(cream)),
+  flats(215060, buff, rail(white)),
+  flats(163228, metal([88, 84, 82]), {
+    stripe: [{ on: 'news', at: [0.3], wide: 5, c: metal([150, 40, 44]) }],
+    ...rail(white),
+  }),
+  flats(162746, cast([184, 180, 170]), rail(slate)),
+  flats(221136, white, { bay: 3 }),
+  flats(221124, white, { bay: 3 }),
+  flats(214807, brown),
+  flats(228050, brown),
+  flats(217177, brick([156, 104, 78])),
+  flats(214811, buff),
+  flats(251907, buff, { build: slateTops }),
+  flats(208760, buff),
+  flats(220672, brown, { balc: null }),
+  flats(220644, brown),
+  flats(220563, red),
+  flats(228106, cream, rail(slate)),
+  flats(242149, grey),
+  flats(217172, red),
+  flats(208794, cream, rail(brown)),
+  flats(220506, red, { mech: smoke }),
+  flats(220507, red),
+];
+
+export const offices = [
+  tiers(209229, {
+    kind: 'bands',
+    wall: cast([184, 160, 120]),
+    glass: glasses.bronze,
+    floor: 3.7,
+    share: 0.5,
+    name: 'Terrace Plaza',
+    entry: { kind: 'box', w: 12, h: 5, t: 'TERRACE PLAZA' },
+  }),
+  office(219184, white, {
+    kind: 'bands',
+    glass: glasses.sea,
+    share: 0.5,
+    stripe: [{ on: 'news', at: [0.08], wide: 5, c: slate }],
+    base: red,
+    signs: [{ t: 'ALLENDALE CENTRE', on: 'e', h: 1.2, ink: [70, 74, 80] }],
+  }),
+  office(219163, white, { glass: glasses.sea, share: 0.5 }),
+  office(209965, brown, { name: 'Pleasantview Professional Building', glass: glasses.dark }),
+  office(208649, cast([188, 176, 152]), {
+    signs: [
+      { t: 'AMA', on: 'w', h: 3, ink: [30, 70, 150] },
+      { t: 'AMA', on: 'e', h: 3, ink: [30, 70, 150] },
+    ],
+    glass: glasses.blue,
+  }),
+  office(179443, white, {
+    kind: 'curtain',
+    glass: glasses.blue,
+    share: 0.8,
+    signs: [{ t: 'SERVUS', on: 'w', h: 2, k: 0, ink: [200, 100, 30] }],
+  }),
+  tiers(260866, {
+    kind: 'grid',
+    wall: white,
+    glass: glasses.dark,
+    floor: 4,
+    bay: 4,
+    share: 0.5,
+    pier: 0.55,
+    stripe: [
+      [0.14, [120, 72, 160]],
+      [0.36, [226, 120, 40]],
+      [0.62, [130, 190, 60]],
+      [0.86, [120, 72, 160]],
+    ].map(([at, c]) => ({ on: 'news', at: [at], wide: 0.5, c: metal(c) })),
+    entry: { kind: 'box', w: 8, h: 4 },
+  }),
+  office(164360, cast([206, 204, 196]), {
+    name: 'The Mosaic Centre',
+    kind: 'grid',
+    bay: 2.6,
+    share: 0.6,
+    stripe: [
+      [0.2, [214, 130, 50]],
+      [0.45, [70, 130, 160]],
+      [0.7, [150, 180, 80]],
+    ].map(([at, c]) => ({ on: 'news', at: [at], wide: 0.7, c: metal(c) })),
+  }),
+];
+
+function slateTops(out, { list, angle }) {
+  for (const b of list.filter((q) => q.i > 0).slice(0, 3))
+    hip(out, b, (angle * 180) / Math.PI, { type: 'mansard', rise: 2.6, c: slate, over: 0.2 });
+}

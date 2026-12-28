@@ -1,0 +1,22 @@
+// @ts-nocheck
+export const wallNamesList = [
+  'brick',
+  'ashlar',
+  'rusticated',
+  'granite',
+  'schist',
+  'concrete',
+  'boardConcrete',
+  'paintedMetal',
+  'patina',
+  'paintedWood',
+  'planks',
+  'gravel',
+  'rooftile',
+  'asphalt',
+  'asphaltOld',
+  'pavement',
+  'flags',
+  'pavers',
+  'grass',
+];

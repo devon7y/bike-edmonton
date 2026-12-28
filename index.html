@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" style="background:#84949e">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#b4bfcc">
+<meta name="format-detection" content="telephone=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bike ride">
+<title>Ride a bike through Edmonton</title>
+<meta name="description" content="Fly over Edmonton, land on a bike and ride anywhere, right in your browser.">
+<link rel="icon" type="image/png" sizes="512x512" href="./files/ui__icon-512-b6fe9a6553.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./files/ui__icon-180-9190cd264d.png">
+<style>
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; touch-action: manipulation; background: #9aa5af; -webkit-text-size-adjust: 100%; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+body { user-select: none; -webkit-user-select: none; }
+#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+#ui { position: fixed; inset: 0; pointer-events: none; }
+#ui.bare { visibility: hidden; }
+#ui.under { content-visibility: hidden; visibility: hidden; }
+#cover { position: fixed; inset: 0; z-index: 10; container-type: size; overflow: hidden; color: #f2efe8; background: #9aa5af; font: 500 15px/1.45 Figtree, system-ui, sans-serif; text-align: center; transition: opacity .35s linear; }
+#cover span, #cover p { position: absolute; left: 50%; bottom: 9vh; transform: translateX(-50%); box-sizing: border-box; width: max-content; max-width: min(26em, 88vw); margin: 0; padding: 10px 20px; border-radius: 14px; background: #0d0f12b8; }
+#cover span:empty { display: none; }
+#cover span + button { position: absolute; left: 50%; bottom: calc(9vh - 60px); transform: translateX(-50%); }
+#cover p { visibility: hidden; animation: late 1s 45s forwards; }
+@keyframes late { to { visibility: visible; } }
+#loading { position: fixed; left: 50%; top: 50%; z-index: 11; transform: translate(-50%, -50%); padding: .55em 1.1em; border-radius: .7em; background: #0d0f12b8; color: #f2efe8; font: 500 clamp(26px, 5.2vmin, 48px)/1.2 Figtree, system-ui, sans-serif; white-space: nowrap; pointer-events: none; transition: opacity .3s linear; }
+#loading::after { content: "loading..."; }
+#loading.gone, #cover:has(> span:not(:empty)) ~ #loading, #cover:has(> button) ~ #loading { opacity: 0; }
+#cover.gone { opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<canvas id="view" tabindex="0"></canvas>
+<div id="ui" class="under"></div>
+<div id="cover" role="status">
+<span></span>
+<p>Nothing moving? The city needs a browser from the last two or three years.</p>
+</div>
+<div id="loading" aria-hidden="true"></div>
+<script>
+// Shown when the game's own script does not arrive.
+addEventListener('error', function (e) {
+  var t = e.target, cover = document.getElementById('cover');
+  if (!t || t.tagName !== 'SCRIPT' || !cover) return;
+  cover.querySelector('span').textContent = 'The connection was lost. Tap to try again.';
+  cover.onclick = function () { location.reload(); };
+}, true);
+</script>
+<script src="./files.js"></script>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

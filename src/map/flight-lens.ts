@@ -1,0 +1,111 @@
+// @ts-nocheck
+import { edmonton } from '../cities/edmonton.ts';
+import { makeFlightView } from './flight-view.ts';
+
+const flightLensNumber = Math.PI / 180;
+const flightLensNumber2 = 17 * flightLensNumber;
+const flightLensTable = edmonton.flight.above;
+const flightLensNumber3 = 1900;
+const flightLensNumber4 = 6300;
+const flightLensList = [17, 36];
+const flightLensList2 = edmonton.flight.spine;
+const flightLensNumber5 = 900;
+export class FlightLens {
+  x = flightLensTable.x;
+  z = flightLensTable.z;
+  far = flightLensTable.far;
+  toX = flightLensTable.x;
+  toZ = flightLensTable.z;
+  toFar = flightLensTable.far;
+  leanX = 0;
+  leanY = 0;
+  first = true;
+  upright;
+  lens = 1;
+  leantX = 0;
+  leantY = 0;
+  since = 0;
+  get close() {
+    return Math.min(1, Math.max(0, (flightLensTable.far - this.far) / (flightLensTable.far - flightLensNumber3)));
+  }
+  over(e, t) {
+    this.far = this.toFar = flightLensTable.far;
+    this.first = false;
+    this.toX = flightLensTable.x;
+    this.toZ = flightLensTable.z;
+
+    this.toX = e + Math.sin(flightLensNumber2) * 350;
+    this.toZ = t - Math.cos(flightLensNumber2) * 350;
+    this.keep(280);
+    this.x = this.toX;
+    this.z = this.toZ;
+    this.leanX = this.leanY = this.leantX = this.leantY = this.since = 0;
+  }
+  shift(e, t) {
+    this.toX += e;
+    this.toZ += t;
+    this.keep();
+  }
+  zoom(e, t) {
+    const toFar = this.toFar;
+    this.toFar = Math.min(flightLensNumber4, Math.max(flightLensNumber3, toFar * e));
+    if (t) {
+      const e = 1 - this.toFar / toFar;
+      this.toX += (t.x - this.toX) * e;
+      this.toZ += (t.z - this.toZ) * e;
+      this.keep();
+    }
+  }
+  keep(e = flightLensNumber5) {
+    let t = 0;
+    let n = 0;
+    let distance = Infinity;
+    for (let i = 0; i + 1 < flightLensList2.length; i++) {
+      const [i2, a] = flightLensList2[i];
+      const [o, s] = flightLensList2[i + 1];
+      const c = o - i2;
+      const l = s - a;
+      const u = Math.min(1, Math.max(0, ((this.toX - i2) * c + (this.toZ - a) * l) / (c * c + l * l)));
+      const distance2 = Math.hypot(i2 + c * u - this.toX, a + l * u - this.toZ);
+      if (distance2 < distance) {
+        distance = distance2;
+        t = i2 + c * u;
+        n = a + l * u;
+      }
+    }
+    if (distance > e) {
+      const i = e / distance;
+      this.toX = t + (this.toX - t) * i;
+      this.toZ = n + (this.toZ - n) * i;
+    }
+  }
+  move(e) {
+    const t = 1 - Math.exp(-e * 5);
+    const n = 1 - Math.exp(-e * 1.1);
+    this.x += (this.toX - this.x) * t;
+    this.z += (this.toZ - this.z) * t;
+    this.far += (this.toFar - this.far) * t;
+    this.leantX += (this.leanX - this.leantX) * n;
+    this.leantY += (this.leanY - this.leantY) * n;
+    this.since += e;
+  }
+  view(e, t) {
+    if (this.first) {
+      Object.assign(t, makeFlightView(e, this.upright));
+      if (this.lens !== 1) {
+        t.fov = (2 * Math.atan(Math.tan((t.fov * flightLensNumber) / 2) / this.lens)) / flightLensNumber;
+      }
+      return t;
+    }
+    const far = this.far * (1 - 0.06 * (1 - Math.exp(-this.since / 80)));
+    const r = (flightLensList[0] + (flightLensList[1] - flightLensList[0]) * this.close ** 0.8) * flightLensNumber;
+    t.yaw = flightLensNumber2 + this.leantX * 0.02;
+    t.pitch = -r - this.leantY * 0.012;
+    const cos = Math.cos(r) * far;
+    t.x = this.x - Math.sin(flightLensNumber2) * cos;
+    t.z = this.z + Math.cos(flightLensNumber2) * cos;
+    t.y = Math.sin(r) * far + edmonton.level;
+    t.fov = e >= 1.2 ? 45 : Math.min(62, 45 + (1.2 - e) * 24);
+    return t;
+  }
+}

@@ -1,0 +1,33 @@
+// @ts-nocheck
+export const Pose = {
+  Stand: 0,
+  Sit: 1,
+  Lean: 2,
+  Talk: 3,
+  Phone: 4,
+  Call: 5,
+  Eat: 6,
+  Look: 7,
+  Tend: 8,
+  Cheer: 9,
+  Wave: 10,
+  Leap: 11,
+  Shrug: 12,
+  Film: 13,
+  Play: 14,
+  Dance: 15,
+  Point: 16,
+  Hail: 17,
+  Back: 18,
+  Nod: 19,
+};
+export const Carried = {
+  Phone: 1,
+  Cup: 2,
+  Backpack: 4,
+  Tote: 8,
+  PaperBag: 16,
+  Dog: 32,
+  Case: 64,
+  Umbrella: 128,
+};
