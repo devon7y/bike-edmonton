@@ -15,6 +15,8 @@ for (const name of ['_headers', '404.html']) assert(read(name).length, name);
 const html = read('index.html').toString();
 assert(html.includes('<title>Ride a bike through Edmonton</title>'));
 assert(!html.includes('./files.js'));
+assert(html.includes('https://bike-edmonton.pages.dev/share/edmonton.jpg'), 'Missing social preview metadata');
+assert.equal(read('share/edmonton.jpg').subarray(0, 2).toString('hex'), 'ffd8', 'Missing JPEG social preview');
 const checked = new Map();
 for (const [name, hash, size, offset = 0, total = size] of Object.values(manifest)) {
   assert(offset >= 0 && size > 0 && offset + size <= total, name);

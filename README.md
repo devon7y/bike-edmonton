@@ -1,8 +1,10 @@
 # Ride a bike through Edmonton
 
-**[Play in your browser](https://bike-edmonton.pages.dev/)**
+**[Play in your browser](https://bike-edmonton.pages.dev/)** · [Report a bug](https://github.com/hhe48203-ctrl/bike-edmonton/issues/new?template=bug_report.md) · [Suggest a landmark](https://github.com/hhe48203-ctrl/bike-edmonton/issues/new?template=landmark.md)
 
-Fly over Edmonton, land on a bike and ride anywhere in the city, right in the browser. Streets, buildings, terrain, the river valley, trees and transit follow open survey data. Campus, downtown, Whyte Avenue, the Legislature and West Edmonton Mall are modelled by hand.
+Fly over Edmonton, land on a bike and ride anywhere in the city, right in the browser. Streets, buildings, terrain, the river valley, trees and transit follow open survey data. Campus, downtown, Whyte Avenue, the Legislature and West Edmonton Mall are modelled by hand. No download or account needed.
+
+Start at [Whyte Avenue](https://bike-edmonton.pages.dev/?fly=whyte), [University of Alberta](https://bike-edmonton.pages.dev/?fly=garneau), [Walterdale Bridge](https://bike-edmonton.pages.dev/?fly=rossdale), or [Churchill Square](https://bike-edmonton.pages.dev/?fly=churchill).
 
 | Whyte Avenue | University of Alberta |
 |---|---|
@@ -24,17 +26,6 @@ Fly over Edmonton, land on a bike and ride anywhere in the city, right in the br
 - **Further out:** the Legislature, Muttart Conservatory, West Edmonton Mall, LRT stations, and ETS buses and trains.
 - **Everything between:** 399 neighbourhoods; the menu counts the ones you have ridden through.
 
-## Run
-
-Needs [Node.js](https://nodejs.org) 22.12 or newer and a recent browser; Chrome with WebGPU looks best.
-
-```sh
-npm install
-npm run dev
-```
-
-`npm run build` writes the finished game to `dist/`, which any static server can host. The server must not send the `.gz` files with `Content-Encoding: gzip`.
-
 ## First landing
 
 After the animated river valley fades, the map waits for you. Click or tap a street or a place label to fly there. To choose from all 15 starting places, use the list and select **Land here**. You can also press Enter from the map to use the selected place. Press M during a ride to reopen the map.
@@ -55,7 +46,34 @@ Links such as `?fly=whyte` still fly straight to a landmark. Resuming a saved ri
 
 Touch screens and gamepads work too. Holding `W` without steering follows the road by itself.
 
-If it runs slowly, choose a lower picture quality in Menu → Settings.
+If it runs slowly, choose a lower picture quality in Menu → Settings. A current browser with hardware graphics acceleration and WebGPU or WebGL2 is required; Chrome with WebGPU looks best. If the city does not open, check that graphics acceleration is enabled or try another current browser.
+
+## Help recreate Edmonton
+
+Know a street that looks wrong, a missing campus building or a favourite place in the city? A screenshot and the name of the nearest public street or landmark are enough to get started. You do not need to write code.
+
+- [Report a bug](https://github.com/hhe48203-ctrl/bike-edmonton/issues/new?template=bug_report.md) or [suggest a landmark](https://github.com/hhe48203-ctrl/bike-edmonton/issues/new?template=landmark.md).
+- Browse [good first issues](https://github.com/hhe48203-ctrl/bike-edmonton/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) and read the [contribution guide](CONTRIBUTING.md) before sending a pull request.
+- If you enjoyed the ride, a GitHub star helps other people find it.
+
+## Run locally
+
+Use [Node.js](https://nodejs.org) 24 (the version used in CI) or a compatible recent Node.js release. From a clone of this repository:
+
+```sh
+npm ci
+npm run dev
+```
+
+Open the local URL Vite prints. Before sending a pull request, run:
+
+```sh
+node --test tools/test-retry.mjs
+npm run build:pages
+npm run preview
+```
+
+Open the preview URL and try a ride. The build writes the finished game to `dist/` and checks the packaged asset hashes and Cloudflare Pages limits. The static server must not send the game's `.gz` files with `Content-Encoding: gzip`; the Vite development and preview servers are configured for this. No production credentials are needed for local development or pull requests.
 
 ## Code
 
@@ -72,11 +90,11 @@ It is plain TypeScript with [three.js](https://threejs.org), built with [Vite](h
 
 ## Credits
 
-The engine, bike, people, cars, sounds and most textures come from [Ride a bike through New York](https://bikenyc.netlify.app/) by Anmol Tukrel. The city was replaced with Edmonton: map, landmarks, bridges, LRT, buses and trees.
+The engine, bike, people, cars, sounds and most textures come from [Ride a bike through New York](https://bikenyc.netlify.app/) by Anmol Tukrel. This Edmonton adaptation uses the original creator’s permission. The city was replaced with Edmonton: map, landmarks, bridges, LRT, buses and trees.
 
-Map data: © OpenStreetMap contributors (ODbL), Overture Maps Foundation, City of Edmonton Open Data, Natural Resources Canada (HRDEM) and Copernicus Sentinel-2. Landmarks were modelled after photographs on Mapillary, KartaView and Wikimedia Commons (mostly CC BY-SA); none of the photographs is included. The full list is in the game under Menu → Credits.
+Map data: © OpenStreetMap contributors (ODbL), Overture Maps Foundation, City of Edmonton Open Data, Natural Resources Canada (HRDEM) and Copernicus Sentinel-2. Landmarks were modelled after photographs on Mapillary, KartaView and Wikimedia Commons (mostly CC BY-SA); none of the photographs is included. The full list is in the game under Menu → Credits. Code, map data and third-party assets have different rights and terms; do not assume a single licence applies to everything in the repository.
 
-## Cloudflare Pages
+## Cloudflare Pages (maintainers)
 
 The production site is [bike-edmonton.pages.dev](https://bike-edmonton.pages.dev/). [GitHub Actions](https://github.com/hhe48203-ctrl/bike-edmonton/actions/workflows/deploy.yml) tests, builds and publishes pushes to `main` through Pages Direct Upload. You can also select **Run workflow** on `main` to redeploy. The workflow uses the repository secret `CLOUDFLARE_API_TOKEN`, scoped to Cloudflare Pages Edit on the project account. If the token expires, replace the secret and rerun the job.
 
