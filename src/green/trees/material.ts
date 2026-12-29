@@ -47,6 +47,7 @@ import { derivativesOf } from '../../post/derivatives.ts';
 import { vector3 } from '../../core/props/prop-nodes.ts';
 import { windList, windList2, windList3, windList4 } from './wind.ts';
 import { FAR } from './far.ts';
+import { LIFT_STEPS } from './sizes.ts';
 
 const materialOf = (cameraProjectionMatrix, t) => cameraProjectionMatrix.element(t);
 class Material extends PhysicalLightingModel {
@@ -126,7 +127,10 @@ function makeMaterial(sprays, list, list2) {
     return mix(element.x, element.y, float2.fract());
   };
 }
-export function materialOf4(ctx, head, vector3_2 = vector3) {
+const BARK_SPAN = 0.9;
+/** Up to this height the trunk is drawn out; everything above it moves up with the crown. */
+const TRUNK_SPAN = 1;
+export function materialOf4(ctx, head, vector3_2 = vector3, raised = false) {
   const { time, wind, wet } = ctx.sky.nodes;
   let time2 = 0;
   const onFrameUpdate = uniform(0).onFrameUpdate(() => {
@@ -137,6 +141,7 @@ export function materialOf4(ctx, head, vector3_2 = vector3) {
   const attribute2 = attribute('look', 'vec4');
   const attribute3 = attribute('more', 'vec4');
   const attribute4 = attribute('iAt', 'vec4');
+  const lift = raised ? float(16777215).sub(attribute('iLook', 'vec4').y).clamp(0, 255).div(LIFT_STEPS) : float(0);
   const round2 = round(attribute2.x.mul(255));
   const step2 = step(99.5, round2)
     .mul(step(round2, float(199.5)))
@@ -180,8 +185,10 @@ export function materialOf4(ctx, head, vector3_2 = vector3) {
       round2.sub(floor2.mul(4)).add(uv2.x).div(4),
       float(1).sub(floor2.add(float(1).sub(uv2.y)).div(8)),
     );
-    varyingProperty4.assign(vec4(mix(uv(), vec2_2, step4), step5, round3.sub(1).clamp(0, 5)));
     const positionGeometry2 = positionGeometry.toVar();
+    const raise = lift.mul(mix(positionGeometry2.y.div(TRUNK_SPAN), uv().y, step3).clamp(0, 1)).toVar();
+    const barkUv = uv().add(vec2(0, raise.div(BARK_SPAN).mul(step3.oneMinus())));
+    varyingProperty4.assign(vec4(mix(barkUv, vec2_2, step4), step5, round3.sub(1).clamp(0, 5)));
     varyingProperty7.assign(positionGeometry2);
     const A = wind.length().mul(0.16).min(1.4).toVar();
     const z = attribute2.z;
@@ -266,6 +273,8 @@ export function materialOf4(ctx, head, vector3_2 = vector3) {
       );
     });
     normalLocal.assign(vec3_2);
+    positionGeometry3.y.addAssign(raise);
+    positionGeometry4.y.addAssign(raise);
     positionGeometry3.mulAssign(mix(float(1), step6, step2));
     positionLocal.assign(positionGeometry3);
     if (e.needsPreviousData()) {
@@ -427,6 +436,7 @@ export function materialOf4(ctx, head, vector3_2 = vector3) {
     materialOf5(head, varyingProperty2, varyingProperty4, varyingProperty5, varyingProperty3),
   );
   meshStandardMaterial.userData.animated = true;
+  meshStandardMaterial.userData.untinted = true;
   meshStandardMaterial.userData.pattern = {
     at: (e) => [fn4(e.y), fn4(e.x)],
   };
