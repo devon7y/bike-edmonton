@@ -113,7 +113,7 @@ export function plantTree(tile, t, sheet) {
   const ground = o ? tile.ground(x, z) : tile.street(x, z) - 0.02;
   const u = Math.min(26, Math.max(3.2, (points.a[t] || 900) / 100));
   const yaw = o ? random.between(0, 6.283) : points.yaw[t] * builderNumber + random.between(-0.6, 0.6);
-  chooseTree(sheet, points.sub[t] & -129, x, ground, z, u, yaw, random, undefined, !o);
+  chooseTree(sheet, points.sub[t] & -129, x, ground, z, u, yaw, random, (points.lift?.[t] ?? 0) / 10, !o);
   return true;
 }
 export function plantExtra([x, z, honeyLocust, r], ground, random, sheet) {

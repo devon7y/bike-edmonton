@@ -75,14 +75,19 @@ export const system = {
       files.bytes('far/trees.bin').then(systemOf, () => null),
     ]);
     materials.make('trees', (ctx) =>
-      materialOf4(ctx, {
-        sprays,
-        spraysMore,
-        bark,
-        barkMore,
-        far,
-        farMore,
-      }),
+      materialOf4(
+        ctx,
+        {
+          sprays,
+          spraysMore,
+          bark,
+          barkMore,
+          far,
+          farMore,
+        },
+        undefined,
+        true,
+      ),
     );
     const material = materials.get('trees');
     const to4 = (quality.middle * systemNumber) / quality.props / (1 + nodeFunctionsNumber) - 4;

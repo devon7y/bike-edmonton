@@ -33,6 +33,7 @@ import { makeWhereabouts, makeWhereabouts3 } from '../map/whereabouts.ts';
 import { crownOf3, crownOf4 } from '../street/crown.ts';
 import { facesOf } from '../world/faces.ts';
 import { makeWorldFile2 } from '../world/world-file.ts';
+import { clearTrees } from '../green/trees/clearance.ts';
 import './preload.ts';
 import { data } from '../places/all-data.ts';
 import { y } from '../street/kerb-height.ts';
@@ -259,6 +260,7 @@ function makeCity(manifest, city, movers, fn, walker = {}) {
       r = makeWorldFile2(i.file, tx, tz);
       r.crown = crownOf4(i.areas.crown, tx, tz);
       r.faces = facesOf(i.faces, r.x0, r.z0, 128);
+      clearTrees(r, graph2, i);
       byKey5.set(n, r);
       return r;
     }
