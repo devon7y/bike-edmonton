@@ -13,7 +13,7 @@ if (
   typeof DecompressionStream === 'undefined' ||
   typeof structuredClone === 'undefined'
 ) {
-  stopWith('This browser is too old for the city. Open the page in a current one.', false);
+  stopWith('This browser is missing features the city needs. Update your browser or try a newer one.', false);
 } else {
   (isTouch() ? guardReloads() : Promise.resolve())
     .then(() => start(location.search))
@@ -21,7 +21,7 @@ if (
       console.error(error);
       if (error instanceof Error && error.message === 'neither WebGPU nor WebGL2') {
         stopWith(
-          'This browser can’t draw the city, as its graphics are switched off. Turn on graphics acceleration in its settings, or open the page in another browser.',
+          'Your browser couldn’t start WebGPU or WebGL2. Search its settings for “acceleration”. If graphics acceleration is off, turn it on and restart the browser. Otherwise, try another browser or device.',
         );
       } else {
         stopWith('The city did not load. Start again, or open the page in a current browser.');
